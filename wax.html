@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#fff4e9">
+  <meta name="robots" content="noindex,nofollow">
+  <title>왁뿌볼 · 말랑말랑</title>
+  <link rel="stylesheet" href="wax.css">
+  <script defer src="wax-render.js"></script>
+  <script defer src="wax.js"></script>
+</head>
+<body>
+<header>
+  <a href="./index.html" aria-label="말랑말랑 메뉴"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg>메뉴</a>
+  <h1><svg viewBox="0 0 42 40" aria-hidden="true"><circle cx="20" cy="21" r="16" fill="#ffb0ae"/><path d="m22 5-6 11 8 4-6 8 1 9M16 16l-11 2m19 2 11-3M34 7l3-4m-1 8 4-1"/></svg>왁뿌볼</h1>
+  <button id="sound" aria-label="소리" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+</header>
+<main>
+  <div class="gauge"><span>깬 껍질</span><progress id="amount" max="1" value="0" aria-label="깬 껍질"></progress><b id="percent">0%</b></div>
+  <div id="stage">
+    <div id="shadow"></div>
+    <canvas tabindex="0" aria-label="왁뿌볼. 꾹 누르거나 문질러 보세요. 방향키로 돌리고 스페이스로 깨요."></canvas>
+  </div>
+  <p id="tip" role="status">톡 치면 쩍! 꾹 누르면 와사삭!</p>
+</main>
+<footer>
+  <div class="flavors" role="group" aria-label="왁스 고르기"></div>
+  <div class="tools">
+    <button id="crush" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M11 4a8 8 0 1 0 9 9L11 4Zm0 0-2 7 5 1-4 8M16 2v3m3 2 3-3m-2 6h3"/></svg>깨기</button>
+    <button id="spin" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-4l2 3m0-5v5h-5m5 5a8 8 0 0 1-14 4l-2-3m5 0H4v5"/></svg>돌리기</button>
+    <button id="new"><svg viewBox="0 0 24 24"><path d="M12 2c-2 4-8 9-8 13a8 8 0 0 0 16 0c0-4-6-9-8-13ZM8 15a4 4 0 0 0 4 4"/></svg>다시 코팅</button>
+  </div>
+</footer>
+</body>
+</html>
