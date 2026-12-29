@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#f6dcef">
 <title>말랑말랑 · 찐빵 얼굴 꾸미기</title>
 <style>
@@ -223,20 +223,38 @@ button:disabled{opacity:.37;cursor:default}
  .feel{flex-direction:column;gap:6px;width:100%}.feel button{width:100%;height:54px;font-size:19px}
  .hint{position:fixed;left:50vw;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:17px}
  nav button{width:52px;height:52px}#home{height:52px;font-size:19px;padding:0 20px}#mode{font-size:18px}
- #studio{gap:8px}#tray{width:clamp(262px,25vw,330px);padding:10px 11px 12px}
- #categories{gap:1px}#categories button{height:44px;font-size:17px}
+ #studio{gap:8px}#tray{width:clamp(206px,17.5vw,250px);padding:9px 8px 10px;border-radius:25px}#tools{flex-wrap:wrap;width:clamp(206px,17.5vw,250px);gap:2px}
+ #categories{gap:0}#categories button{height:44px;font-size:15px}
  #options{grid-template-columns:1fr 1fr;gap:7px}#options button{height:clamp(41px,calc((100dvh - 340px)/5),104px)}
  #pages{height:44px}#pages button{font-size:17px}
- .toolset button{width:46px;height:44px}#help{font-size:17px}
+ .toolset{gap:0}.toolset button{width:40px;height:44px}#help{font-size:15px;white-space:normal;word-break:keep-all;text-align:center}
  #menu{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr);padding-top:3.5dvh;padding-bottom:3dvh}
- #brand svg{width:min(38vw,50dvh)}#tagline{font-size:15px}.sprinkles{max-width:min(46vw,74dvh);scale:1.32}
- #choices,.paused #choices{position:absolute;right:max(20px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:clamp(236px,24vw,320px);gap:clamp(11px,2.4dvh,20px);margin:0;padding:0}
+ #brand{position:absolute;left:max(22px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top))}
+ #brand svg{width:min(24vw,46dvh)}#tagline{font-size:15px}.sprinkles{display:none}
+ #choices,.paused #choices{position:absolute;right:max(20px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:clamp(196px,17.5vw,250px);gap:clamp(11px,2.4dvh,20px);margin:0;padding:0}
  .intro #choices{animation-name:appearSide}
- #choices button,#choices a{height:clamp(56px,11dvh,84px);font-size:clamp(19px,2vw,26px)}
+ #choices button,#choices a{height:clamp(56px,11dvh,84px);font-size:clamp(17px,1.65vw,22px);gap:6px}#choices a:after{display:none}
  #choices .pair{grid-template-columns:1fr;gap:inherit}
- #choices .pair button{font-size:clamp(19px,2vw,26px);gap:10px}#choices .pair svg{width:32px}
+ #choices .pair button{font-size:clamp(17px,1.65vw,22px);gap:8px}#choices .pair svg{width:30px}
  #emptySave{font-size:14px}
 }
+/* 주소창 때문에 낮아진 가로 화면: 색과 촉감을 왼쪽에 세워 가운데를 비워요. */
+@media(orientation:landscape) and (max-height:520px) and (any-pointer:coarse){
+ body:not(.editing) footer{left:max(12px,env(safe-area-inset-left));right:auto;top:54px;bottom:10px;transform:none;justify-content:center}
+ .dock{flex-direction:column;border-radius:30px;padding:9px 8px;gap:7px}
+ .pick{display:grid;grid-template-columns:1fr 1fr;gap:3px}.sep{width:78%;height:1px}
+ .feel{flex-direction:column;gap:3px;width:100%}.feel button{width:100%}
+ #menu{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ #brand{position:absolute;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}
+ #brand svg{width:min(24vw,46dvh)}.sprinkles{display:none}
+ #choices,.paused #choices{position:absolute;right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:clamp(172px,19vw,210px);gap:clamp(7px,1.9dvh,11px);margin:0;padding:0}
+ .paused #choices{top:54%}
+ .intro #choices{animation-name:appearSide}
+ #choices button,#choices a,#choices .pair button{height:clamp(44px,12.5dvh,62px);font-size:17px;gap:6px}
+ #choices .pair{grid-template-columns:1fr;gap:inherit}#choices a:after{display:none}
+}
+/* 화면 밖으로 나간 배경이 페이지를 넓혀 태블릿이 전체를 축소하지 않게 잘라요. */
+body{position:relative;overflow:hidden}
 </style>
 </head>
 <body class="editing home intro">
@@ -1041,6 +1059,7 @@ try{render=gl?makeGL(gl):software()}catch(error){
   render=software()
 }
 const sideways=globalThis.matchMedia?.('(orientation:landscape) and (min-height:521px) and (any-pointer:coarse)');
+const lowScreen=globalThis.matchMedia?.('(orientation:landscape) and (max-height:520px) and (any-pointer:coarse)');
 function size(){
   W=canvas.clientWidth;H=canvas.clientHeight;
   const dock=document.querySelector('footer').getBoundingClientRect();
@@ -1052,7 +1071,9 @@ function size(){
   if(inMenu){
     const rect=document.querySelector('#mascot').getBoundingClientRect();
     CX=rect.left+rect.width/2;CY=menuY=rect.top+rect.height*.51;
-    R=menuRadius=sideways?.matches?Math.min(rect.width*.21,rect.height*.43,300):Math.min(rect.width*.31,rect.height*.43,226)
+    const side=(sideways?.matches||lowScreen?.matches)&&document.querySelector('#choices').offsetWidth;
+    if(side){CX=W*.5;CY=menuY=H*.51}
+    R=menuRadius=side?Math.min((W*.5-side-34)*.97,H*.49):Math.min(rect.width*.31,rect.height*.43,226)
   }else if(editing){
     if(compact){
       const edge=dock.left||W*.66;
@@ -1063,9 +1084,14 @@ function size(){
     }
     selectionRing()
   }
+  if(lowScreen?.matches&&!inMenu){
+    if(editing)CX=Math.min(W*.5,dock.left-R-10);
+    else{CX=W*.5;CY=H*.51;R=Math.min((CX-dock.right)*.98,H*.51)}
+    if(editing)selectionRing()
+  }
   if(sideways?.matches&&!inMenu){
     // 언제나 화면 한가운데에, 조작판에 닿지 않는 가장 큰 크기로 놓아요.
-    CX=W*.5;CY=H*.51;R=Math.min((dock.left-CX)*.98,H*.42,460);
+    CX=W*.5;CY=H*.51;R=Math.min((dock.left-CX)*.98,H*.51);
     if(editing)selectionRing()
   }
   dpr=gl?Math.min(devicePixelRatio,2.3,Math.sqrt(4200000/(W*H))):Math.min(1.5,Math.sqrt(980000/(W*H)));
