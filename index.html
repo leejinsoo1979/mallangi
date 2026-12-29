@@ -212,6 +212,31 @@ button:disabled{opacity:.37;cursor:default}
 #sounds button i{flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(ellipse at 33% 25%,#fffd,transparent 40%),var(--c);box-shadow:inset 0 -2px 4px #6b3f6d26}
 #sounds button[aria-pressed=true]{background:#f3eaff;box-shadow:inset 0 0 0 2.5px #9a78d6}
 #sounds .off{grid-column:1/-1;justify-content:center;min-height:46px}
+@keyframes appearSide{0%{opacity:0;transform:translateY(-50%) scale(.64)}100%{opacity:1;transform:translateY(-50%)}}
+/* 가로로 든 태블릿: 조작판을 오른쪽에 세우고 말랑이가 화면 높이를 채워요. */
+@media(orientation:landscape) and (min-height:521px) and (any-pointer:coarse){
+ footer,.editing footer{left:auto;right:max(18px,env(safe-area-inset-right));top:92px;bottom:max(18px,env(safe-area-inset-bottom));transform:none;justify-content:center}
+ .dock{flex-direction:column;border-radius:44px;padding:16px 13px;gap:13px}
+ .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .pick button{width:56px;height:56px}.pick button:before{width:43px;height:43px}
+ .sep{width:78%;height:1px}
+ .feel{flex-direction:column;gap:6px;width:100%}.feel button{width:100%;height:54px;font-size:19px}
+ .hint{position:fixed;left:50vw;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:17px}
+ nav button{width:52px;height:52px}#home{height:52px;font-size:19px;padding:0 20px}#mode{font-size:18px}
+ #studio{gap:8px}#tray{width:clamp(262px,25vw,330px);padding:10px 11px 12px}
+ #categories{gap:1px}#categories button{height:44px;font-size:17px}
+ #options{grid-template-columns:1fr 1fr;gap:7px}#options button{height:clamp(41px,calc((100dvh - 340px)/5),104px)}
+ #pages{height:44px}#pages button{font-size:17px}
+ .toolset button{width:46px;height:44px}#help{font-size:17px}
+ #menu{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr);padding-top:3.5dvh;padding-bottom:3dvh}
+ #brand svg{width:min(38vw,50dvh)}#tagline{font-size:15px}.sprinkles{max-width:min(46vw,74dvh);scale:1.32}
+ #choices,.paused #choices{position:absolute;right:max(20px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:clamp(236px,24vw,320px);gap:clamp(11px,2.4dvh,20px);margin:0;padding:0}
+ .intro #choices{animation-name:appearSide}
+ #choices button,#choices a{height:clamp(56px,11dvh,84px);font-size:clamp(19px,2vw,26px)}
+ #choices .pair{grid-template-columns:1fr;gap:inherit}
+ #choices .pair button{font-size:clamp(19px,2vw,26px);gap:10px}#choices .pair svg{width:32px}
+ #emptySave{font-size:14px}
+}
 </style>
 </head>
 <body class="editing home intro">
@@ -1015,6 +1040,7 @@ try{render=gl?makeGL(gl):software()}catch(error){
   canvas.replaceWith(next);canvas=next;
   render=software()
 }
+const sideways=globalThis.matchMedia?.('(orientation:landscape) and (min-height:521px) and (any-pointer:coarse)');
 function size(){
   W=canvas.clientWidth;H=canvas.clientHeight;
   const dock=document.querySelector('footer').getBoundingClientRect();
@@ -1026,7 +1052,7 @@ function size(){
   if(inMenu){
     const rect=document.querySelector('#mascot').getBoundingClientRect();
     CX=rect.left+rect.width/2;CY=menuY=rect.top+rect.height*.51;
-    R=menuRadius=Math.min(rect.width*.31,rect.height*.43,226)
+    R=menuRadius=sideways?.matches?Math.min(rect.width*.21,rect.height*.43,300):Math.min(rect.width*.31,rect.height*.43,226)
   }else if(editing){
     if(compact){
       const edge=dock.left||W*.66;
@@ -1036,6 +1062,11 @@ function size(){
       R=Math.min(W*.402,span*.447,380);CY=start+span*.513
     }
     selectionRing()
+  }
+  if(sideways?.matches&&!inMenu){
+    // 언제나 화면 한가운데에, 조작판에 닿지 않는 가장 큰 크기로 놓아요.
+    CX=W*.5;CY=H*.51;R=Math.min((dock.left-CX)*.98,H*.42,460);
+    if(editing)selectionRing()
   }
   dpr=gl?Math.min(devicePixelRatio,2.3,Math.sqrt(4200000/(W*H))):Math.min(1.5,Math.sqrt(980000/(W*H)));
   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
@@ -1650,6 +1681,8 @@ for(const type of ['fullscreenchange','webkitfullscreenchange'])document.addEven
 canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
 canvas.addEventListener('webglcontextrestored',()=>{render=makeGL(gl);size()});
 addEventListener('resize',()=>{endTouches();size()});
+// 태블릿을 돌린 직후에는 크기가 늦게 바뀔 때가 있어서 한 번 더 맞춰요.
+addEventListener('orientationchange',()=>setTimeout(()=>{endTouches();size()},350));
 // The title character is temporary. The editor, undo history and saved face stay separate.
 let pausedGame=null,introStart=0;
 function mascotParts(t){
