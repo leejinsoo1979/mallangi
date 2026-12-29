@@ -3,13 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#f8c7b6">
+<meta name="theme-color" content="#f6dcef">
 <title>말랑말랑 · 찐빵 얼굴 꾸미기</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color:#552f29;font-family:ui-rounded,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--pad:clamp(18px,3.3vw,56px);--bottom:max(4.7dvh,env(safe-area-inset-bottom),20px)}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-body{background:radial-gradient(ellipse at 32% 16%,#ffe0ce 0%,#fdd0bf 44%,#f6b8a9 100%);touch-action:none}
+body{background:linear-gradient(150deg,#ffe3ec,#eadfff 48%,#d6eeff);touch-action:none}
+/* 분홍, 라벤더, 하늘, 민트, 크림색이 천천히 섞이는 파스텔 배경 */
+body:after{content:"";position:absolute;inset:-22%;z-index:-1;pointer-events:none;
+background:radial-gradient(circle at 24% 26%,#ffd0e1 0%,#ffd0e100 40%),radial-gradient(circle at 78% 24%,#d9ccff 0%,#d9ccff00 42%),
+radial-gradient(circle at 80% 78%,#bfe6ff 0%,#bfe6ff00 42%),radial-gradient(circle at 24% 80%,#c5f3e2 0%,#c5f3e200 40%),radial-gradient(circle at 50% 52%,#fff3d9 0%,#fff3d900 34%),
+linear-gradient(150deg,#ffe3ec,#eadfff 48%,#d6eeff);animation:pastel 26s ease-in-out infinite alternate}
+@keyframes pastel{0%{transform:translate(-5%,-3%) rotate(-5deg)}50%{transform:translate(4%,3%) rotate(4deg) scale(1.06)}100%{transform:translate(5%,-4%) rotate(9deg)}}
+@media(prefers-reduced-motion:reduce){body:after{animation:none}}
 canvas,body:before{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 body:before{content:"";opacity:.052;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='1' d='M0 0h180v180H0z'/%3E%3C/svg%3E");mix-blend-mode:multiply}
 header,nav,footer,.pick,.feel,.hint,h1{display:flex;align-items:center}
@@ -51,7 +58,7 @@ footer{bottom:max(12px,env(safe-area-inset-bottom));gap:10px}.hint{display:none}
 #face,#hand{position:relative}
 #face[aria-pressed=false],#hand[aria-pressed=false]{background:#fff4ed59;color:#885644}
 #hand[aria-pressed=false]:after,#face[aria-pressed=false]:after{content:"";position:absolute;width:56%;height:2px;border-radius:2px;background:currentColor;transform:rotate(-44deg);box-shadow:0 1px 0 #ffecdf}
-.hint{padding:5px 12px;border-radius:20px;background:#ffdbc92e;text-shadow:0 1px 4px #ffd9cb}
+.hint{padding:5px 12px;border-radius:20px;background:#ffffff6b;text-shadow:0 1px 4px #fff8}
 @media(max-width:400px){header{left:12px;right:12px}nav{gap:4px}nav button{width:38px;height:38px}h1{font-size:21px}}
 @media(max-width:356px){h1 span{display:none}}
 @media(max-height:360px) and (orientation:landscape){nav{gap:4px}nav button{width:34px;height:34px}}
@@ -192,6 +199,19 @@ button:disabled{opacity:.37;cursor:default}
 #choices a:active{transform:translateY(3px)}
 @media (max-height:670px) and (orientation:landscape){#choices{gap:clamp(8px,2.45dvh,16px)}#choices button{height:clamp(43px,13dvh,66px)}.paused #choices{margin-top:21px}}
 @media (max-height:660px) and (orientation:portrait){#choices{gap:10px}#choices button{height:46px}}
+#choices .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#choices .pair button{grid-template-columns:auto auto;justify-content:center;gap:6px;padding:0 4px;font-size:clamp(15px,2.3dvh,19px);white-space:nowrap}
+#choices .pair button:after{display:none}
+#choices .pair svg{width:clamp(21px,3.4dvh,28px)}
+#plainBun{background:#d9c9ff;--edge:#ab94de}
+.plain #face{display:none}
+#sounds{position:absolute;z-index:8;width:min(330px,calc(100vw - 26px));overflow:auto;
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:26px;background:#fffaf4f7;box-shadow:0 12px 32px #6f4a8a33,inset 0 2px 1px #fff;pointer-events:auto}
+#sounds[hidden],.home #sounds{display:none}
+#sounds button{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:52px;padding:6px 12px;border-radius:18px;background:#fff;color:#5b332a;font-size:16px;font-weight:800;letter-spacing:-.04em;box-shadow:inset 0 0 0 1px #ecdfe9}
+#sounds button i{flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(ellipse at 33% 25%,#fffd,transparent 40%),var(--c);box-shadow:inset 0 -2px 4px #6b3f6d26}
+#sounds button[aria-pressed=true]{background:#f3eaff;box-shadow:inset 0 0 0 2.5px #9a78d6}
+#sounds .off{grid-column:1/-1;justify-content:center;min-height:46px}
 </style>
 </head>
 <body class="editing home intro">
@@ -203,13 +223,14 @@ button:disabled{opacity:.37;cursor:default}
 <nav>
 <button id="face" title="표정 끄기" aria-label="표정" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 10v.65m7.2-.65v.65M8.6 14q3.4 4.4 6.8 0"/></svg></button>
 <button id="hand" title="손 숨기기" aria-label="아이 손" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M7.2 13V6.8a1.7 1.7 0 0 1 3.4 0V11 4.5a1.7 1.7 0 1 1 3.4 0V11 6a1.7 1.7 0 1 1 3.4 0v6-3.3a1.65 1.65 0 1 1 3.3 0V15q-.5 7-7 7c-3 0-4.6-.7-6.6-3l-4.2-5.7c-1.5-2.1.8-4 2.5-2.3z" stroke-width="1.7"/></svg></button>
-<button id="sound" title="소리 끄기" aria-label="효과음" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="loud" d="M16 8.5q3 3.5 0 7M19 5.5q6 6.5 0 13"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg></button>
+<button id="sound" title="효과음 고르기" aria-label="효과음 고르기" aria-pressed="true" aria-expanded="false" aria-controls="sounds"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="loud" d="M16 8.5q3 3.5 0 7M19 5.5q6 6.5 0 13"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg></button>
 <button id="reset" title="원래 모양으로" aria-label="원래 모양으로"><svg viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4.5V10h5.5"/></svg></button>
 <button id="full" title="전체 화면" aria-label="전체 화면" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="collapse" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg></button>
 <button id="undo" class="editOnly" aria-label="되돌리기" title="되돌리기"><svg viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h10a7 7 0 0 1 7 7v2"/></svg></button>
 <button id="blank" class="editOnly">모두 떼기</button>
 <button id="mode"><svg class="peel" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 0-8 8l8-8Zm-8 8v-4q0-4 4-4h4M8 9v1m6-1v1m-6 3q1 2 3 1"/></svg><svg class="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg><span id="modeText">놀이 시작</span></button>
 </nav></header>
+<div id="sounds" role="group" aria-label="효과음 고르기" hidden></div>
 <footer><div id="studio" class="editOnly">
  <div id="tools">
    <span id="help">스티커를 골라 붙여요</span>
@@ -271,7 +292,8 @@ button:disabled{opacity:.37;cursor:default}
  </div>
  <div id="choices">
   <button id="createBun"><svg viewBox="0 0 32 32"><path fill="#ffebaa" d="M26 16A12 12 0 1 0 16 28Q25 26 26 16Z"/><path fill="white" d="M16 28Q19 24 17 19L26 16Q25 25 16 28Z"/><path d="M9 13v1m8-1v1m-6 4q2 2 4 0"/></svg><span>얼굴 꾸미기</span></button>
-  <button id="playBun"><svg viewBox="0 0 32 32"><path fill="#fff5db" d="M2 18C2 2 30 2 30 18S2 33 2 18Z"/><path d="M9 15q2-3 4 0m6 0q2-3 4 0m-10 4q3 5 6 0"/><path stroke="#f88a78" stroke-width="3" d="M7 19h2m14 0h2"/></svg><span>말랑이 놀이</span></button>
+  <div class="pair"><button id="playBun"><svg viewBox="0 0 32 32"><path fill="#fff5db" d="M2 18C2 2 30 2 30 18S2 33 2 18Z"/><path d="M9 15q2-3 4 0m6 0q2-3 4 0m-10 4q3 5 6 0"/><path stroke="#f88a78" stroke-width="3" d="M7 19h2m14 0h2"/></svg><span>말랑이 놀이</span></button>
+  <button id="plainBun"><svg viewBox="0 0 32 32"><path fill="#fffdf6" d="M2 18C2 2 30 2 30 18S2 33 2 18Z"/><path stroke-width="2" d="M8 14q2-4 6-5"/></svg><span>그냥 주무르기</span></button></div>
   <button id="loadBun"><svg viewBox="0 0 32 32"><path d="M5 13A12 12 0 1 1 6 22M4 6v8h8M17 10v7l5 3"/></svg><span>이전 얼굴</span><small id="emptySave">저장된 얼굴이 없어요</small></button>
   <a href="./slime.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#f3fff3" d="M2 20Q3 6 16 6C24 6 23 12 28 16Q35 27 17 27 2 27 2 20Z"/><circle cx="21" cy="18" r="3" fill="#69d6ce"/><path d="M8 15q1-3 4-4"/></svg>슬라임 놀이터</a>
  </div>
@@ -1152,6 +1174,8 @@ function syncEditor(){
   })
 }
 function updateArt(){
+  // 얼굴이 없는 말랑이를 주무를 때는 표정 단추를 숨겨요.
+  document.body.classList.toggle('plain',!editing&&!parts.length);
   paint();prevArt='';syncEditor();refresh()
 }
 function commit(old){
@@ -1341,46 +1365,148 @@ function setupStudio(){
 
 </script><script>
 const $=s=>document.querySelector(s);
-let friction,tipTimer, running=false,lastTime=0,audioOn=true,ac;
+let water,nextDrop=0,tipTimer, running=false,lastTime=0,audioOn=true,ac;
+// 물방울 소리: 음이 한곳에 머물면 실로폰처럼 들려서, 사라질 때까지 계속 미끄러져 올라가요.
+// 음계를 쓰지 않고 크기가 제각각인 방울처럼 높이를 매번 다르게 골라요.
+const bubble=(low,high)=>[.82,1,1.2][feel]*(low+Math.random()*(high-low));
+function openWater(){
+  if(water)return;
+  const out=ac.createDynamicsCompressor(),bus=ac.createGain(),soft=ac.createBiquadFilter(),room=ac.createConvolver(),wet=ac.createGain();
+  out.threshold.value=-16;out.ratio.value=5;
+  soft.type='lowpass';soft.frequency.value=3600;soft.Q.value=.3;
+  // 작은 욕실처럼 살짝 울리는 공간
+  const length=Math.floor(ac.sampleRate*1.1),echo=ac.createBuffer(2,length,ac.sampleRate);
+  for(let ch=0;ch<2;ch++){
+    const wave=echo.getChannelData(ch);let smooth=0;
+    for(let i=0;i<length;i++){smooth+=(Math.random()*2-1-smooth)*.34;wave[i]=smooth*(1-i/length)**3.4}
+  }
+  room.buffer=echo;wet.gain.value=.16;
+  bus.connect(soft).connect(out).connect(ac.destination);
+  soft.connect(room).connect(wet).connect(out);
+  water={bus}
+}
+function drop(freq,delay=0,volume=.1,length=.13,rise=1.75){
+  const t=ac.currentTime+delay,osc=ac.createOscillator(),g=ac.createGain();
+  osc.frequency.setValueAtTime(freq/rise,t);
+  osc.frequency.exponentialRampToValueAtTime(freq,t+length);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(volume,t+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,t+length);
+  osc.connect(g).connect(water.bus);osc.start(t);osc.stop(t+length+.02)
+}
+// 한 음에서 다른 음으로 미끄러지는 소리. wobble을 주면 젤리처럼 출렁여요.
+function glide(from,to,delay,volume,length,type='sine',wobble=0){
+  const t=ac.currentTime+delay,osc=ac.createOscillator(),g=ac.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(from,t);osc.frequency.exponentialRampToValueAtTime(to,t+length);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.014);g.gain.exponentialRampToValueAtTime(.0001,t+length);
+  if(wobble){
+    const lfo=ac.createOscillator(),depth=ac.createGain();
+    lfo.frequency.value=wobble;depth.gain.value=from*.17;lfo.connect(depth).connect(osc.frequency);lfo.start(t);lfo.stop(t+length+.02)
+  }
+  osc.connect(g).connect(water.bus);osc.start(t);osc.stop(t+length+.02)
+}
+// 바람이나 반죽처럼 음이 없는 소리.
+function puff(from,to,delay,volume,length,q=.8){
+  const t=ac.currentTime+delay;
+  if(!water.noise){
+    water.noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+    const wave=water.noise.getChannelData(0);for(let i=0;i<wave.length;i++)wave[i]=Math.random()*2-1
+  }
+  const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),g=ac.createGain();
+  src.buffer=water.noise;src.loop=true;filter.type='bandpass';filter.Q.value=q;
+  filter.frequency.setValueAtTime(from,t);filter.frequency.exponentialRampToValueAtTime(to,t+length);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+length*.28);g.gain.exponentialRampToValueAtTime(.0001,t+length);
+  src.connect(filter).connect(g).connect(water.bus);src.start(t,Math.random()*.8);src.stop(t+length+.02)
+}
+// press 누르기, pull 늘리기(0~1), pop 놓기(0~1). gap은 늘릴 때 소리 사이 간격이에요.
+const soundSet={
+  water:{name:'물방울',color:'#9fdcff',gap:1,
+    press(v){drop(bubble(225,260),0,.17*v,.17,.62);drop(bubble(560,720),.08,.06*v,.08,2.1)},
+    pull(flow,stretch){drop(bubble(440,760)*(1+.35*stretch),0,.022+.038*flow,.05+Math.random()*.045,2.1)},
+    pop(power){
+      drop(bubble(560,680),0,.15*(.55+.45*power),.12,2.3);
+      const count=power>.78?3:power>.52?2:1;
+      for(let i=0,t=.07;i<count;i++,t+=.045+Math.random()*.06)drop(bubble(620,980),t,(.03+Math.random()*.03)*(.6+.4*power),.06+Math.random()*.035,2.1)
+    }},
+  soda:{name:'비눗방울',color:'#d9c8ff',gap:.62,
+    press(v){drop(bubble(820,1050),0,.17*v,.05,1.7);drop(bubble(1050,1400),.055,.09*v,.04,1.7)},
+    pull(flow){drop(bubble(900,1700),0,.022+.036*flow,.028+Math.random()*.025,1.6)},
+    pop(power){const count=3+Math.round(power*4);for(let i=0,t=0;i<count;i++,t+=.022+Math.random()*.04)drop(bubble(850,1700),t,(.135-.012*i)*(.6+.4*power),.035+Math.random()*.02,1.7)}},
+  jelly:{name:'젤리',color:'#ffa9c4',gap:1.7,
+    press(v){glide(bubble(250,280),bubble(135,150),0,.17*v,.26,'sine',15)},
+    pull(flow,stretch){const f=bubble(170,210)*(1+.6*stretch);glide(f,f*1.25,0,.04+.05*flow,.15,'sine',19)},
+    pop(power){glide(bubble(165,185),bubble(330,380),0,.17*(.55+.45*power),.24+.16*power,'sine',13)}},
+  mochi:{name:'찹쌀떡',color:'#fff0cf',gap:.9,
+    press(v){glide(bubble(190,215),bubble(85,95),0,.2*v,.13);puff(bubble(700,850),260,.01,.16*v,.13,1.6)},
+    pull(flow,stretch){puff(bubble(420,560)*(1+.5*stretch),bubble(700,900),0,.13+.24*flow,.06+Math.random()*.03,3)},
+    pop(power){puff(bubble(330,400),bubble(950,1150),0,.2*(.5+.5*power),.12,2);glide(bubble(120,140),bubble(270,310),.05,.19*(.55+.45*power),.1)}},
+  cloud:{name:'구름',color:'#dff0ff',gap:1.9,
+    press(v){puff(620,240,0,.42*v,.3,.5)},
+    pull(flow,stretch){puff(300+240*stretch,420+260*stretch,0,.1+.16*flow,.26,.6)},
+    pop(power){puff(260,820,0,.42*(.55+.45*power),.3+.14*power,.5)}},
+  chick:{name:'삑삑이',color:'#ffe27d',gap:2,
+    press(v){glide(bubble(760,820),bubble(470,520),0,.11*v,.1,'triangle')},
+    pull(flow,stretch){const f=bubble(520,640)*(1+.5*stretch);glide(f,f*1.16,0,.018+.026*flow,.07,'triangle')},
+    pop(power){glide(bubble(480,540),bubble(880,980),0,.085*(.55+.45*power),.1,'triangle');if(power>.6)glide(bubble(600,680),bubble(980,1100),.12,.05*power,.08,'triangle')}}
+};
+const soundKey='malang.sound.v1';
+let soundKind='water';
+try{const kept=localStorage.getItem(soundKey);if(Object.hasOwn(soundSet,kept))soundKind=kept;else if(kept==='off')audioOn=false}catch{}
 function squish(release=false,power=1){
   if(!audioOn)return;
   try{
     ac??=new (window.AudioContext||window.webkitAudioContext)();
     if(ac.state==='suspended')ac.resume();
-    if(!friction){
-      const clip=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),samples=clip.getChannelData(0);
-      for(let i=0;i<samples.length;i++)samples[i]=2*Math.random()-1;
-      const src=ac.createBufferSource(),gain=ac.createGain(),filter=ac.createBiquadFilter();
-      src.buffer=clip;src.loop=true;filter.type='bandpass';filter.frequency.value=330;filter.Q.value=2.5;gain.gain.value=0;
-      src.connect(filter).connect(gain).connect(ac.destination);src.start();
-      friction={filter,gain}
-    }
-    let t=ac.currentTime,osc=ac.createOscillator(),g=ac.createGain(),f=[.75,1,1.3][feel]*(.94+Math.random()*.12);
-    osc.frequency.setValueAtTime((release?118:165)*f,t);
-    osc.frequency.exponentialRampToValueAtTime((release?262:64)*f,t+.083);
-    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.054*power,t+.012);
-    g.gain.exponentialRampToValueAtTime(.0001,t+.135);
-    osc.connect(g).connect(ac.destination);osc.start(t);osc.stop(t+.15);
-    let b=ac.createBuffer(1,Math.floor(ac.sampleRate*.18),ac.sampleRate),arr=b.getChannelData(0);
-    for(let i=0;i<arr.length;i++)arr[i]=(Math.random()-.5)*2;
-    let source=ac.createBufferSource(),lp=ac.createBiquadFilter(),wet=ac.createGain();
-    source.buffer=b;lp.type='lowpass';lp.frequency.setValueAtTime(release?420:1150,t);
-    lp.frequency.exponentialRampToValueAtTime(release?1200:320,t+.16);lp.Q.value=3;
-    wet.gain.setValueAtTime(.001,t);wet.gain.linearRampToValueAtTime(.09*power,t+.035);
-    wet.gain.exponentialRampToValueAtTime(.0001,t+.17);
-    source.connect(lp).connect(wet).connect(ac.destination);source.start()
+    openWater();
+    if(release)soundSet[soundKind].pop(clamp(power));else soundSet[soundKind].press(.5+.5*power);
+    nextDrop=ac.currentTime+.16
   }catch{}
 }
+// 늘리는 동안에는 고른 소리가 움직이는 빠르기에 맞춰 조금씩 나요.
 function updateFriction(){
-  if(!friction)return;
-  let speed=0,stretch=0,pressure=0;
+  if(!water||!audioOn||ac.currentTime<nextDrop)return;
+  let speed=0,stretch=0;
   for(let g of grips)if(g.down){
-    speed=Math.max(speed,Math.hypot(g.vx,g.vy));stretch=Math.max(stretch,Math.hypot(g.dx,g.dy));pressure=Math.max(pressure,g.p)
+    speed=Math.max(speed,Math.hypot(g.vx,g.vy));stretch=Math.max(stretch,Math.hypot(g.dx,g.dy))
   }
-  let t=ac.currentTime;
-  let vol=audioOn?(.033+.095*pressure)*clamp(speed*.61)*clamp(stretch*17):0;
-  friction.gain.gain.setTargetAtTime(vol,t,.038);
-  friction.filter.frequency.setTargetAtTime((245+630*clamp(stretch)+140*clamp(speed*.27))*[.78,1,1.26][feel],t,.047)
+  const flow=clamp(speed*.61)*clamp(stretch*17);
+  if(flow<.08)return;
+  const now=soundSet[soundKind];now.pull(flow,clamp(stretch));
+  nextDrop=ac.currentTime+(.075+.13*(1-flow)+Math.random()*.06)*now.gap
+}
+function showSounds(open){
+  const panel=$('#sounds');
+  panel.hidden=!open;$('#sound').setAttribute('aria-expanded',open);
+  if(!open)return;
+  // 단추가 가로로 있으면 아래에, 세로로 있으면 왼쪽에 열어요.
+  const bar=document.querySelector('nav').getBoundingClientRect(),side=bar.height>bar.width;
+  panel.style.top=(side?12:bar.bottom+10)+'px';
+  panel.style.right=Math.max(12,innerWidth-(side?bar.left-10:bar.right))+'px';
+  panel.style.maxHeight=innerHeight-(side?24:bar.bottom+22)+'px'
+}
+function syncSounds(){
+  $('#sound').setAttribute('aria-pressed',audioOn);
+  $('#sound').title='효과음: '+(audioOn?soundSet[soundKind].name:'꺼짐');
+  for(const b of $('#sounds').children)b.setAttribute('aria-pressed',b.dataset.sound===(audioOn?soundKind:'off'))
+}
+function chooseSound(kind){
+  audioOn=kind!=='off';if(audioOn)soundKind=kind;
+  try{localStorage.setItem(soundKey,kind)}catch{}
+  syncSounds();
+  if(!audioOn){ac?.suspend();return}
+  // 고르면 누르기와 놓기를 이어서 들려줘요.
+  squish();setTimeout(()=>{if(audioOn&&soundKind===kind)squish(true,.85)},300)
+}
+function setupSounds(){
+  for(const [kind,{name,color}] of [...Object.entries(soundSet),['off',{name:'소리 끄기'}]]){
+    const b=document.createElement('button');b.dataset.sound=kind;
+    if(color){const dot=document.createElement('i');dot.style.setProperty('--c',color);b.append(dot)}else b.className='off';
+    b.append(name);b.onclick=()=>chooseSound(kind);$('#sounds').append(b)
+  }
+  $('#sound').onclick=()=>showSounds($('#sounds').hidden);
+  addEventListener('pointerdown',e=>{if(!e.target.closest?.('#sounds,#sound'))showSounds(false)},true);
+  addEventListener('resize',()=>showSounds(false));
+  syncSounds()
 }
 function refresh(){
   if(!running){running=true;lastTime=performance.now()-9;requestAnimationFrame(frame)}
@@ -1459,6 +1585,7 @@ canvas.addEventListener('pointerleave',()=>{hover=null;refresh()});
 canvas.oncontextmenu=e=>e.preventDefault();
 addEventListener('blur',endTouches);
 addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('#sounds').hidden){showSounds(false);$('#sound').focus();return}
   if(inMenu){
     if(showIntro&&['Enter','Escape',' '].includes(e.key)){e.preventDefault();finishIntro()}
     else if(e.key==='Escape'&&pausedGame)leaveMenu('resume');
@@ -1489,10 +1616,7 @@ $('#reset').onclick=()=>{
   hover=null;grips=[];delight=0;surprise=0;eyes=[0,0];smile=0;bounce=.6;canvas.style.cursor='default';refresh();squish(true);
   $('#reset svg').animate?.([{transform:'rotate(-315deg)'},{transform:'rotate(0)'}],{duration:400,easing:'ease-out'})
 };
-$('#sound').onclick=()=>{
-  audioOn=!audioOn;updateFriction();if(!audioOn&&ac)ac.suspend();$('#sound').setAttribute('aria-pressed',audioOn);
-  $('#sound').title=audioOn?'소리 끄기':'소리 켜기';if(audioOn)squish(true)
-};
+setupSounds();
 $('#face').onclick=()=>{
   faceOn=!faceOn;$('#face').setAttribute('aria-pressed',faceOn);
   $('#face').title=faceOn?'표정 끄기':'표정 켜기';clearTimeout(tipTimer);
@@ -1567,7 +1691,7 @@ function tickIntro(now){
 }
 function openMenu(initial=false){
   if(inMenu)return;
-  cancelDrag();
+  cancelDrag();showSounds(false);
   if(!initial)pausedGame={parts,editing,chosen,faceOn};
   inMenu=true;editing=false;faceOn=true;chosen=null;quietScene();
   showIntro=initial&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1594,8 +1718,8 @@ function leaveMenu(action){
     ({parts,editing,chosen,faceOn}=pausedGame);
     document.body.classList.toggle('editing',editing)
   }else{
-    editing=action!=='play';faceOn=true;chosen=null;
-    parts=action==='restore'?JSON.parse(previous):editing?[]:mascotParts(2);
+    editing=action!=='play'&&action!=='plain';faceOn=true;chosen=null;
+    parts=action==='restore'?JSON.parse(previous):action==='play'?mascotParts(2):[];
     undoStack.length=0;leaf.fill(0);
     document.body.classList.toggle('editing',editing);chooseTab(0);
     $('#face').setAttribute('aria-pressed',true);$('#face').title='표정 끄기';
@@ -1613,6 +1737,7 @@ function setupMenu(){
   $('#skipIntro').onclick=()=>{finishIntro();squish(true,.42)};
   $('#createBun').onclick=()=>leaveMenu('create');
   $('#playBun').onclick=()=>leaveMenu('play');
+  $('#plainBun').onclick=()=>leaveMenu('plain');
   $('#loadBun').onclick=()=>leaveMenu('restore');
   $('#resume').onclick=()=>leaveMenu('resume');
   openMenu(true)
