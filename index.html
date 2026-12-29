@@ -255,6 +255,43 @@ button:disabled{opacity:.37;cursor:default}
 }
 /* 화면 밖으로 나간 배경이 페이지를 넓혀 태블릿이 전체를 축소하지 않게 잘라요. */
 body{position:relative;overflow:hidden}
+/* The play controls stay outside the editable sticker surface. */
+#gestures{display:flex;align-items:center;gap:3px;pointer-events:auto;padding:5px;background:#fffaf3df;border-radius:34px;box-shadow:0 5px 16px #74311c12,inset 0 2px 1px #fff}
+#gestures button{display:flex;justify-content:center;gap:6px;padding:0 16px;height:42px;color:#784b43;font-weight:800;font-size:16px;letter-spacing:-.03em}
+#gestures svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gestures [aria-pressed=true]{background:#a63e54;color:#fff;box-shadow:0 2px 1px #762a3c}
+#gestures [aria-pressed=false]:hover{background:#f8e4df}
+body:not(.editing) footer{gap:10px}
+.hint{position:absolute;bottom:calc(100% + 6px);font-size:14px;padding:3px 10px}
+.hint svg{width:18px;height:18px}
+#peach:before{background:radial-gradient(ellipse at 35% 21%,#fffc,transparent 32%),linear-gradient(#ff735f 12%,#ffad70 44%,#fff2bb 74%,#fec385)}
+@media(max-width:600px){
+ #gestures button{padding:0 min(3.2vw,14px);height:39px;font-size:14px;gap:4px}
+ #gestures svg{width:18px;height:18px}
+ .pick button{width:min(9vw,42px)}
+ .feel button{min-width:min(13vw,58px)}
+ .dock{gap:1.25vw;padding:8px 9px}
+}
+@media(max-height:680px){.hint{display:none}}
+@media(orientation:landscape) and (any-pointer:coarse){
+ .hint{display:none}
+ #gestures{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50vw;transform:translateX(-50%)}
+ .pick #peach{grid-column:1/-1;justify-self:center}
+}
+@media(orientation:landscape) and (max-height:680px) and (any-pointer:coarse){
+ #gestures button{font-size:14px;padding:0 11px;height:34px}
+ .pick button{width:39px;height:39px}.pick button:before{width:31px;height:31px}
+ .feel button{height:39px;font-size:16px}
+}
+@media(orientation:landscape) and (max-height:520px) and (any-pointer:coarse){
+ .pick button,.feel button{height:min(12dvh,39px)}.dock{padding:6px;gap:4px}
+ .pick button:before{width:min(9dvh,31px);height:min(9dvh,31px)}
+ #gestures button{width:42px;padding:0;font-size:0;gap:0}
+}
+@media(orientation:landscape) and (max-height:520px) and (pointer:fine){
+ body:not(.editing) footer{gap:4px}
+ #gestures button{font-size:13px;height:30px;padding:0 10px}
+}
 </style>
 </head>
 <body class="editing home intro">
@@ -294,12 +331,18 @@ body{position:relative;overflow:hidden}
 </div>
 
 <div class="hint"><svg viewBox="0 0 24 24"><path d="M8.1 14.3V6.5a1.65 1.65 0 0 1 3.3 0V12 10a1.65 1.65 0 0 1 3.3 0v2.2-1.1a1.6 1.6 0 0 1 3.2 0v2.1a1.55 1.55 0 0 1 3.1 0V16c0 4-2.8 6-6 6h-2.4c-2.3 0-4.1-1-5.5-2.7l-3.6-4.7c-1.2-1.8.9-3.5 2.4-2.2zM4.5 8A5.5 5.5 0 1 1 15 6"/></svg><span id="tip">꾹 누르고 쭉 늘려 보세요</span></div>
+<div id="gestures" class="playOnly" role="group" aria-label="만지는 방법">
+ <button data-play="free" aria-pressed="true" aria-label="꾹꾹"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12a7 7 0 1 1 10 0M10 16V8a2 2 0 1 1 4 0v5l4 1q3 1 2 4l-1 4H9l-5-6q1-3 4-1Z"/></svg>꾹꾹</button>
+ <button data-play="pair" aria-pressed="false" aria-label="양손 쭉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5M10 4h4m-4 16h4"/></svg>양손 쭉</button>
+ <button data-play="twist" aria-pressed="false" aria-label="빙글"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c1-4 6-1 4 3-2 5-11 3-11-3 0-9 14-12 17-1 2 10-12 16-19 7"/></svg>빙글</button>
+</div>
 <div class="dock">
 <div class="pick" role="group" aria-label="호빵 색상">
 <button aria-label="우유" title="우유" aria-pressed="true" style="--c:#fffcf6"></button>
 <button aria-label="딸기" title="딸기" aria-pressed="false" style="--c:#ff9ba7"></button>
 <button aria-label="바나나" title="바나나" aria-pressed="false" style="--c:#ffdb72"></button>
 <button aria-label="소다" title="소다" aria-pressed="false" style="--c:#90cefa"></button>
+<button id="peach" aria-label="복숭아 푸딩" title="복숭아 푸딩" aria-pressed="false"></button>
 </div>
 <div class="sep"></div>
 <div class="feel" role="group" aria-label="촉감">
@@ -398,6 +441,247 @@ function measure(normals){
   return vol/6
 }
 const restVol=measure(true);
+// R is already the unit of length. Keep the old solver available for local A/B playback.
+const legacyMotion=(location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+  && /[?&]motion=legacy(?:&|$)/.test(location.search);
+const response=[
+  {dent:[14,1.08],body:[11,.74],stretch:.28,gloss:.21},
+  {dent:[21,.52],body:[15,.31],stretch:.33,gloss:.86},
+  {dent:[27,.39],body:[19,.26],stretch:.36,gloss:1}
+];
+const restNormal=normal.slice();
+const trunk={q:0,v:0,u:1,w:0,width:0,pair:null};
+const swirl={angle:0,speed:0,owner:null};
+let playTool='free',pudding=0;
+function bodyActive(){return !!(trunk.pair||trunk.q||trunk.v||swirl.angle||swirl.speed)}
+function turnGrip(g){
+  swirl.owner=g;
+  g.turn=swirl.angle;g.lastX=g.tx;g.lastY=g.ty
+}
+function advanceTurn(dt){
+  const g=swirl.owner;
+  if(g){
+    const x=g.lastX,y=g.lastY,u=g.tx,v=g.ty;
+    // Unwrap each short arc across ±pi. At the centre use tangential travel
+    // instead, so passing through the origin never flips the whole face.
+    const r=Math.min(Math.hypot(x,y),Math.hypot(u,v));
+    const arc=r<.13?(u-x)*2.5:Math.atan2(x*v-y*u,x*u+y*v);
+    g.turn=clamp(g.turn+clamp(arc,-.55,.55),-2.5,2.5);
+    g.lastX=u;g.lastY=v;
+    spring(swirl,'angle','speed',g.turn,dt,42,.89)
+  }else if(swirl.angle||swirl.speed){
+    spring(swirl,'angle','speed',0,dt,...response[feel].body);
+    if(Math.abs(swirl.angle)+Math.abs(swirl.speed)/15<.0002)swirl.angle=swirl.speed=0
+  }
+}
+function twistSurface(){
+  if(!swirl.angle)return;
+  // Radial shear in material space. The core turns and the outer rim resists.
+  for(let i=0;i<base.length;i+=3){
+    const x=pos[i],y=pos[i+1],t=clamp((x*x+y*y-.05)/.97);
+    const angle=swirl.angle*(1-t*t*(3-2*t)),c=Math.cos(angle),s=Math.sin(angle);
+    pos[i]=x*c-y*s;pos[i+1]=x*s+y*c
+  }
+}
+function clearMotion(){
+  grips=[];bounce=0;
+  swirl.owner=null;swirl.angle=swirl.speed=0
+  Object.assign(trunk,{q:0,v:0,u:1,w:0,width:0,pair:null})
+}
+// Exact state transition at a fixed target. The critical and overdamped cases also
+// cover the slow cushion material; neither relies on the display refresh rate.
+function spring(o,x,v,target,dt,omega,zeta){
+  const a=omega*zeta,d=omega*omega-a*a,b=Math.sqrt(Math.abs(d));
+  let c,s;
+  if(b<1e-6){c=Math.exp(-a*dt);s=dt*c}
+  else if(d>0){const e=Math.exp(-a*dt);c=e*Math.cos(b*dt);s=e*Math.sin(b*dt)/b}
+  else{
+    const l=Math.exp((-a+b)*dt),r=Math.exp((-a-b)*dt);
+    c=(l+r)/2;s=(l-r)/(2*b)
+  }
+  const p=o[x]-target,r=o[v];
+  o[x]=target+p*c+(r+a*p)*s;
+  o[v]=r*c-(a*r+omega*omega*p)*s
+}
+function span(vertices,u,w){
+  let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<vertices.length;i+=3){
+    const x=vertices[i]*u+vertices[i+1]*w;
+    if(x<lo)lo=x;if(x>hi)hi=x
+  }
+  return {lo,hi,width:hi-lo}
+}
+function bindPair(){
+  const active=grips.filter(g=>g.down);
+  trunk.pair=null;
+  if(active.length!==2)return;
+  let [a,b]=active;
+  if(a.tx>b.tx || (a.tx===b.tx&&a.ty>b.ty))[a,b]=[b,a];
+  const dx=b.tx-a.tx,dy=b.ty-a.ty,len=Math.hypot(dx,dy);
+  if(len<.055)return;
+  // When re-grabbing a moving body, retain its frame until the new pull takes over.
+  if(Math.abs(trunk.q)<.006){
+    trunk.u=dx/len;trunk.w=dy/len;
+    trunk.width=span(base,trunk.u,trunk.w).width
+  }
+  if(dx*trunk.u+dy*trunk.w<0)[a,b]=[b,a];
+  trunk.pair={a,b,start:(b.tx-a.tx)*trunk.u+(b.ty-a.ty)*trunk.w,
+    x:(a.tx+b.tx)*.5,y:(a.ty+b.ty)*.5,q:trunk.q}
+}
+function advance(dt){
+  if(legacyMotion)return oldAdvance(dt);
+  advanceTurn(dt);
+  const r=response[feel], {pair,u,w}=trunk;
+  let gap=0,mx=0,my=0;
+  if(pair){
+    const {a,b}=pair;
+    // Signed separation on the initial axis prevents a flip as fingers cross.
+    gap=(b.tx-a.tx)*u+(b.ty-a.ty)*w;
+    mx=(a.tx+b.tx)*.5-pair.x;my=(a.ty+b.ty)*.5-pair.y;
+    let goal=pair.q+r.stretch*(gap-pair.start);
+    if(goal>.31)goal=.31+.09*Math.tanh((goal-.31)/.09);
+    if(goal<0)goal=-.075*Math.tanh(-goal/.19);
+    spring(trunk,'q','v',goal,dt,55,1)
+  }else if(bodyActive()){
+    spring(trunk,'q','v',0,dt,...r.body);
+    if(Math.abs(trunk.q)+Math.abs(trunk.v)/15<.00012)trunk.q=trunk.v=0
+  }
+  for(const g of grips){
+    g.age+=dt;
+    if(g.down){
+      let x=g.tx,y=g.ty;
+      if(pair){
+        const side=g===pair.a?-1:1;
+        const along=(x-pair.x-mx)*u+(y-pair.y-my)*w;
+        const delta=side*Math.max(.035,gap/2)-along;
+        x+=delta*u;y+=delta*w
+      }
+      let dx=x-base[g.i],dy=y-base[g.i+1],len=Math.hypot(dx,dy);
+      const soft=g===swirl.owner?1.25:.8,range=1.63-soft;
+      const gain=len<soft?1:(soft+range*Math.tanh((len-soft)*feels[feel].drag/range))/len;
+      dx*=gain;dy*=gain;
+      const mix=1-Math.exp(-dt*34);
+      g.vx+=mix*(clamp((dx-g.dx)/dt,-4,4)-g.vx);
+      g.vy+=mix*(clamp((dy-g.dy)/dt,-4,4)-g.vy);
+      g.dx=dx;g.dy=dy;
+      const depth=(.63+.37*(1-Math.exp(-g.age*5.3)))*(.78+.44*g.pressure);
+      spring(g,'p','vp',depth,dt,78,.94)
+    }else{
+      spring(g,'p','vp',0,dt,...r.dent);
+      spring(g,'dx','vx',0,dt,27,.92);
+      spring(g,'dy','vy',0,dt,27,.92)
+    }
+  }
+  grips=grips.filter(g=>g.down||Math.abs(g.p)+Math.abs(g.dx)+Math.abs(g.dy)+.05*(Math.abs(g.vp)+Math.abs(g.vx)+Math.abs(g.vy))>.0005);
+  bounce=Math.max(0,bounce-dt)
+}
+function shapeBody(){
+  const {q,u,w}=trunk;
+  if(!q)return;
+  const s=1+q,across=s**(-.65),depth=s**(-.35);
+  const neck=Math.max(0,q)*.52;
+  for(let i=0;i<base.length;i+=3){
+    const x=base[i],y=base[i+1],a=x*u+y*w,b=y*u-x*w;
+    const waist=1+neck*(.29-Math.exp(-a*a*12));
+    pos[i]=u*a*s-w*b*across*waist;
+    pos[i+1]=w*a*s+u*b*across*waist;
+    pos[i+2]=base[i+2]*depth
+  }
+}
+// Pull the remaining distance after bulk stretch. Advect small steps so a contact
+// stays attached to its original material vertex, including when the other hand lets go.
+function pullSurface(){
+  const pulls=[];
+  let steps=1;
+  for(const g of grips){
+    const a=g.i;
+    if(g.down){
+      g.rx=base[a]+g.dx-pos[a];g.ry=base[a+1]+g.dy-pos[a+1]
+    }
+    const dx=g.down?g.rx:g.dx,dy=g.down?g.ry:g.dy,d=Math.hypot(dx,dy);
+    if(d<.0001&&(!g.down||grips.length===1))continue;
+    steps=Math.max(steps,Math.min(12,Math.ceil(d*8)));
+    pulls.push({a,tx:pos[a]+dx,ty:pos[a+1]+dy})
+  }
+  if(!pulls.length)return;
+  for(let step=steps;step>0;step--){
+    for(const p of pulls){
+      p.x=pos[p.a];p.y=pos[p.a+1];p.z=base[p.a+2];
+      p.dx=(p.tx-p.x)/step;p.dy=(p.ty-p.y)/step
+    }
+    for(let i=0;i<base.length;i+=3){
+      let dx=0,dy=0,sum=1;
+      for(let j=0;j<pulls.length;j++){
+        const p=pulls[j],x=pos[i]-p.x,y=pos[i+1]-p.y,z=base[i+2]-p.z;
+        const d=(x*x+y*y+.54*z*z)*2.74;
+        const weight=1/(.0001+d*(1+.89*d));
+        dx+=p.dx*weight;dy+=p.dy*weight;sum+=weight
+      }
+      pos[i]+=dx/sum;pos[i+1]+=dy/sum
+    }
+  }
+}
+function fitSpan(){
+  const {q,u,w,width,pair}=trunk;
+  if(!width||(!q&&!pair))return;
+  const {lo,hi,width:actual}=span(pos,u,w);
+  const error=width*(1+q)-actual;
+  // Correct the shoulders only. Do not rescale the fingertips or a remaining single drag.
+  const adjust=clamp(error*.5,-.12,.12)*(pair?1:clamp(Math.abs(q)*11));
+  if(Math.abs(adjust)<.00001)return;
+  // Start the correction beyond all held vertices. If there is no room
+  // left at the edge, reduce it rather than pulling the surface through a pin.
+  let begin=.62;
+  for(const g of grips)if(g.down){
+    const a=g.i;
+    begin=Math.max(begin,Math.abs((2*(pos[a]*u+pos[a+1]*w)-lo-hi)/actual))
+  }
+  if(begin>=.999)return;
+  const shoulder=Math.max(adjust,-.29*actual*(1-begin));
+  for(let i=0;i<pos.length;i+=3){
+    const x=(2*(pos[i]*u+pos[i+1]*w)-lo-hi)/actual;
+    const t=clamp((Math.abs(x)-begin)/(1-begin));
+    const d=Math.sign(x)*shoulder*t*t*(3-2*t);
+    pos[i]+=d*u;pos[i+1]+=d*w
+  }
+}
+function indent(){
+  const pads=grips.map(g=>{
+    const a=g.i;
+    const p=g.p/(1+1.45*(g.dx*g.dx+g.dy*g.dy));
+    return {x:pos[a],y:pos[a+1],z:base[a+2],amp:p*feels[feel].dent,rr:1/(.17+.069*clamp(p))**2}
+  });
+  for(let i=0;i<pos.length;i+=3){
+    if(restNormal[i+2]<=0)continue;
+    let value=0;
+    for(let j=0;j<pads.length;j++){
+      const g=pads[j],x=pos[i]-g.x,y=pos[i+1]-g.y,z=base[i+2]-g.z;
+      const d=x*x+y*y+.29*z*z,r=d*g.rr,b=d/.31;
+      const core=1/(1+r*(.77+.52*r)),slope=1/(1+b*(1.12+b));
+      const lip=r/(1+.43*r*r);
+      value+=g.amp*(.75*core+.25*slope-.143*lip)
+    }
+    // Fade into the silhouette. Only actual cavities occlude light, never a raised rebound.
+    const f=clamp(restNormal[i+2]*1.75);
+    const limit=.55+.12*f,amount=Math.abs(value);
+    const dent=f*f*(3-2*f)*(amount<limit?value:Math.sign(value)*(limit+.11*Math.tanh((amount-limit)/.11)));
+    pos[i+2]-=dent;
+    occl[i/3]=Math.max(0,dent)
+  }
+}
+function deform(){
+  if(legacyMotion)return oldDeform();
+  if(!grips.length&&!bodyActive())return oldDeform();
+  pos.set(base);occl.fill(0);
+  shapeBody();twistSurface();pullSurface();fitSpan();
+  if(grips.length)indent();
+  // The projection is orthographic. Correct volume on the depth axis about the
+  // front surface so the back absorbs most of the correction and XY pins stay put.
+  const dz=clamp(restVol/Math.max(.01,measure(false)),.6,1.55)-1;
+  for(let i=2;i<pos.length;i+=3)pos[i]+=(pos[i]-.8)*dz;
+  measure(true)
+}
+
 function pick(x,y){
   let best=.005,idx=-1;
   for(let i=0;i<pos.length;i+=3){
@@ -411,13 +695,24 @@ function grab(id,x,y,pressure=.5){
   let i=pick(x,y);
   if(i<0||grips.some(g=>id===g.id&&g.down)||grips.filter(g=>g.down).length>=6)return false;
   if(grips.length>=10)grips.splice(grips.findIndex(g=>!g.down),1);
-  grips.push({id,i,x,y,tx:x,ty:y,pressure,p:.045,vp:2,dx:0,dy:0,vx:0,vy:0,age:0,down:true});
+  const g={id,i,x,y,tx:x,ty:y,pressure,p:.045,vp:2,dx:0,dy:0,vx:0,vy:0,age:0,down:true};
+  if(!legacyMotion){
+    const prev=grips.find(h=>!h.down&&h.i===i);
+    g.p=Math.max(.18,prev?.p||0);g.vp=prev?.vp||3;
+    if(prev)grips.splice(grips.indexOf(prev),1);
+    g.dx=pos[i]-base[i];g.dy=pos[i+1]-base[i+1]
+  }
+  grips.push(g);
+  if(!legacyMotion){
+    bindPair();
+    if(playTool==='twist'&&!trunk.pair&&!swirl.owner)turnGrip(g)
+  }
   return true;
 }
 function moveGrip(g,x,y,pressure){
   g.tx=x;g.ty=y;if(pressure>0)g.pressure=pressure
 }
-function advance(dt){
+function oldAdvance(dt){
   const m=feels[feel];
   for(const g of grips){
     g.age+=dt;
@@ -437,7 +732,7 @@ function advance(dt){
   grips=grips.filter(g=>g.down||g.age<.105||Math.abs(g.p)+Math.abs(g.dx)+Math.abs(g.dy)+.1*(Math.abs(g.vp)+Math.abs(g.vx)+Math.abs(g.vy))>.002);
   bounce=Math.max(0,bounce-dt)
 }
-function deform(){
+function oldDeform(){
   pos.set(base);occl.fill(0);
   let pullX=0,pullY=0,len=0;
   // Simultaneous constraints avoid a left/right bias in cheek pulls.
@@ -905,7 +1200,7 @@ paint();
 
 </script><script>
 let canvas=document.querySelector('#bun'), shadow=document.querySelector('#shade'), ctx=shadow.getContext('2d');
-const colors=[[1,.987,.961],[1,.667,.716],[1,.854,.475],[.584,.818,.98]];
+const colors=[[1,.987,.961],[1,.667,.716],[1,.854,.475],[.584,.818,.98],[1,.78,.52]];
 let inMenu=false,showIntro=false,menuY=0,menuRadius=0;
 let tint=colors[0].slice(),target=0,W,H,R,CX,CY,dpr,render;
 function makeGL(gl){
@@ -931,7 +1226,7 @@ function makeGL(gl){
   varying float cavity;
   uniform vec3 tint;
   uniform sampler2D decal;
-  uniform float showFace;
+  uniform float showFace,gloss,peach;
   float hash(vec3 p){
     p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);
     return fract((p.x+p.y)*p.z);
@@ -962,7 +1257,15 @@ function makeGL(gl){
     diff-=vec3(.15,.202,.204)*foot;
     diff+=vec3(.075,.058,.046)*rim;
     diff-=vec3(.31,.361,.34)*ao;
-    vec3 col=tint*diff;
+    // Grazing light passes through thin shoulders and fades in thick material.
+    float thin=(1.-facing)*(1.-smoothstep(.08,1.,abs(P.z)));
+    diff+=max(0.,gloss)*vec3(.071,.043,.026)*thin*(1.-ao);
+    // Material coordinates keep the peach glaze attached to the dough as it turns.
+    float layer=smoothstep(-.41,.54,U.y+.043*sin(5.*U.x+2.*U.y)+.09*(P.z-U.z));
+    vec3 glaze=mix(vec3(1.,.952,.744),vec3(1.,.415,.319),layer);
+    glaze.g+=.056*sin(layer*3.14159);
+    vec3 pigment=mix(tint,glaze,peach);
+    vec3 col=pigment*diff;
     vec3 H=normalize(L+vec3(0,0,1));
     float a=max(0.,dot(n,H));
     float sheen=.065*pow(a,12.)+.051*pow(a,54.);
@@ -970,9 +1273,39 @@ function makeGL(gl){
     sheen+=.16*pow(max(0.,strip),21.);
     sheen+=.11*pow(max(0.,dot(n,normalize(vec3(-.93,.12,.36)))),22.);
     sheen+=.063*pow(max(0.,dot(n,normalize(vec3(.43,.89,.16)))),12.);
-    col+=sheen*(1.-ao)*(vec3(1.32)-tint*.76);
+    if(gloss>=0.){
+      vec3 refl=reflect(vec3(0,0,-1),n);
+      float band=exp(-28.*pow(abs(refl.y-.65+.13*refl.x),2.)-.92*(refl.x+.22)*(refl.x+.22));
+      float spec=.16*pow(a,12.)+.38*pow(a,72.);
+      sheen=.52*sheen+gloss*(spec+.27*band);
+    }
+    if(gloss>0.){
+      // Soft transmitted light on the lower rim and a tighter reflected edge on jelly.
+      float edge=pow(1.-clamp(facing,0.,1.),1.65);
+      float glint=pow(max(0.,dot(n,normalize(vec3(.53,.59,.61)))),105.);
+      float fold=smoothstep(.005,.24,cavity)*(1.-smoothstep(.24,.49,cavity));
+      col+=gloss*(1.-ao)*(.26*glint+edge*vec3(.16,.12,.08)+.085*fold);
+      col+=gloss*pow(max(0.,-n.y),4.)*vec3(.096,.057,.029)*(1.-ao);
+      if(gloss>.96){
+        // Tiny bubbles suspended in the material, not a fixed screen overlay.
+        vec2 cell=U.xy*12.;
+        vec2 id=floor(cell);
+        float seed=hash(vec3(id,5.));
+        vec2 offset=vec2(hash(vec3(id,1.)),hash(vec3(id,3.)));
+        vec2 bead=fract(cell)-(.22+.56*offset);
+        float ring=length(bead)/(.07+.09*seed);
+        float shell=smoothstep(.45,.82,ring)*(1.-smoothstep(.82,1.13,ring));
+        col+=step(.75,seed)*shell*(.10+.13*bead.y*6.)*(1.-ao);
+      }
+    }
+    col+=sheen*(1.-ao)*(vec3(1.32)-pigment*.76);
     col+=vec3(.019,.003,.0)*(1.-key);
     col+=.024*grain+.022*speck+.011*bump+.009*noise(U*12.);
+    // Keep a gradient on the white bun even under the brightest reflection.
+    if(gloss>=0.){
+      vec3 excess=max(vec3(0.),col-.88);
+      col=min(col,vec3(.88))+.12*excess/(excess+.12);
+    }
     vec2 uv=U.xy*.5+.5+vec2(.5/640.);
     vec4 mark=texture2D(decal,uv);
     if(U.z>.12) col=mix(col,mark.rgb*(.42+.58*diff)+.14*sheen,mark.a*showFace);
@@ -981,6 +1314,7 @@ function makeGL(gl){
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
+  const gloss=gl.getUniformLocation(program,'gloss'),peach=gl.getUniformLocation(program,'peach');
   const sticker=gl.createTexture(),visible=gl.getUniformLocation(program,'showFace');
   gl.bindTexture(gl.TEXTURE_2D,sticker);
   for(const flag of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,flag,gl.CLAMP_TO_EDGE);
@@ -1001,6 +1335,8 @@ function makeGL(gl){
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,FW,FH,0,gl.RGBA,gl.UNSIGNED_BYTE,ink);lastRevision=faceRevision
     }
     gl.uniform1f(visible,faceOn?1:0);
+    gl.uniform1f(peach,pudding);
+    gl.uniform1f(gloss,legacyMotion?-1:response[feel].gloss);
     gl.viewport(0,0,canvas.width,canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniform4f(view,2*R/W,2*R/H,2*CX/W-1,1-2*CY/H);
@@ -1022,7 +1358,21 @@ function software(){
       l=l*l*(3-2*l);
       let f=Math.max(0,Math.min(1,(.07-pos[i+1]*cosA-pos[i+2]*sinA)*2));
       let a=Math.max(0,-.29*u+.40*v+.87*s)**19*.07+.1*Math.max(0,.8*u+.48*v+.36*s)**18+.06*(1-Math.max(0,s))**3-.51*occl[i/3];
-      for(let j=0;j<3;j++)rgb[i+j]=255*(tint[j]*((j?.665:.75)+(j?.34:.26)*l-.17*f)+a)
+      if(!legacyMotion){
+        const half=clamp(-.292*u+.397*v+.87*s);
+        const band=2*s*(v+.13*u)-.65;
+        a+=response[feel].gloss*(.083*half**12+.22*half**72+.13*Math.exp(-28*band*band-.92*(2*s*u+.22)**2))*(1-clamp(occl[i/3]*1.52))
+      }
+      let layer=0;
+      if(pudding){
+        const t=clamp((base[i+1]+.043*Math.sin(5*base[i]+2*base[i+1])+.09*(pos[i+2]-base[i+2])+.41)/.95);
+        layer=t*t*(3-2*t)
+      }
+      for(let j=0;j<3;j++){
+        const glaze=j===0?1:j===1?.952-.537*layer+.056*Math.sin(layer*Math.PI):.744-.425*layer;
+        const pigment=tint[j]+(glaze-tint[j])*pudding;
+        rgb[i+j]=255*(pigment*((j?.665:.75)+(j?.34:.26)*l-.17*f)+a)
+      }
     }
     for(let i=0;i<faces.length;i+=3){
       let a=faces[i]*3,b=faces[i+1]*3,e=faces[i+2]*3;
@@ -1381,10 +1731,11 @@ function switchMode(){
   editing=!editing;document.body.classList.toggle('editing',editing);
   $('#modeText').textContent=editing?'놀이 시작':'얼굴 꾸미기';
   canvas.setAttribute('aria-label',editing?'말랑이 얼굴. 스티커를 고르고 끌어서 옮겨 보세요.':'말랑이. 누르거나 잡아당겨 보세요.');
-  canvas.style.cursor='default';hover=null;grips=[];bounce=0;chosen=null;
+  canvas.style.cursor='default';hover=null;clearMotion();chosen=null;
   gazeX=gazeY=smile=surprise=delight=0;eyes=[0,0];blinkAt=-1000;
   faceOn=true;$('#face').setAttribute('aria-pressed',true);$('#face').title='표정 끄기';
   $('#tip').textContent=parts.some(p=>p.type===3)?'볼을 잡고 쭉 당겨 보세요':'꾹 누르고 쭉 늘려 보세요';
+  if(playTool!=='free')$('#tip').textContent=playHints[playTool];
   if(!editing){saveFace();squish(true,.55);delight=.64}
   else{
     parts=[];undoStack.length=0;leaf.fill(0);chooseTab(0);
@@ -1526,6 +1877,10 @@ function updateFriction(){
   for(let g of grips)if(g.down){
     speed=Math.max(speed,Math.hypot(g.vx,g.vy));stretch=Math.max(stretch,Math.hypot(g.dx,g.dy))
   }
+  if(swirl.owner){
+    speed=Math.max(speed,Math.abs(swirl.speed)*.5);
+    stretch=Math.max(stretch,Math.abs(swirl.angle)*.42)
+  }
   const flow=clamp(speed*.61)*clamp(stretch*17);
   if(flow<.08)return;
   const now=soundSet[soundKind];now.pull(flow,clamp(stretch));
@@ -1570,9 +1925,19 @@ function refresh(){
 }
 function frame(now){
   let dt=Math.max(.001,Math.min(.05,(now-lastTime)*.001));lastTime=now;
+  const previousSpeed=trunk.v;
   advance(dt);if(showIntro)tickIntro(now);deform();updateFriction();
+  // A quiet second sound belongs to the actual turning point, even on a slow display.
+  if(!inMenu&&audioOn&&water&&previousSpeed<0&&trunk.v>=0&&trunk.q<-.035&&!grips.some(g=>g.down||g.cancelled)){
+    const energy=clamp(-trunk.q*6);
+    if(soundKind==='cloud'||soundKind==='mochi')puff(490,230,0,.11*energy,.12);
+    else glide(190,113,0,.065*energy,.14)
+  }
   const emoting=showIntro||expression(dt,now);
   let changing=false;
+  const amount=target===4?1:0;
+  if(Math.abs(pudding-amount)<.001)pudding=amount;
+  else{pudding+=(amount-pudding)*(1-Math.exp(-dt*14));changing=true}
   tint=tint.map((v,j)=>{
     let c=colors[target][j];
     if(Math.abs(c-v)<.001)return c;
@@ -1582,38 +1947,87 @@ function frame(now){
   let gesturing=palms(dt);
   let pressed=grips.some(g=>g.down);
   document.body.classList.toggle('playing',pressed);
-  if(changing||grips.length||bounce||gesturing||emoting)requestAnimationFrame(frame);
+  if(changing||grips.length||bodyActive()||bounce||gesturing||emoting)requestAnimationFrame(frame);
   else running=false
 }
-function release(id){
+function release(id,cancelled=false){
   let g=grips.find(g=>g.id===id&&g.down);
   if(!g)return;
-  if(g.mirror)release(g.mirror);
-  g.down=false;g.vx*=.18;g.vy*=.18;g.vp*=.15;
-  if(!String(id).startsWith('mirror')){
-    let stretch=Math.hypot(g.dx,g.dy);
+  if(g.mirror)release(g.mirror,cancelled);
+  const stretch=Math.hypot(g.dx,g.dy);
+  if(swirl.owner===g){
+    swirl.owner=null;swirl.speed=cancelled?0:clamp(swirl.speed,-6,6)
+  }
+  g.down=false;g.cancelled=cancelled;
+  if(legacyMotion){g.vx*=.18;g.vy*=.18;g.vp*=.15}
+  else{
+    // Release once per pair; the next pointerup must not inject a second impulse.
+    if(trunk.pair)trunk.v=cancelled?0:clamp(trunk.v,-1.35,1.35);
+    bindPair();
+    const rx=g.rx??g.dx,ry=g.ry??g.dy;
+    g.p*=(1+1.45*(rx*rx+ry*ry))/(1+1.45*stretch*stretch);
+    g.dx=rx;g.dy=ry;
+    g.vx=cancelled?0:clamp(g.vx,-1.6,1.6);
+    g.vy=cancelled?0:clamp(g.vy,-1.6,1.6);
+    g.vp=cancelled?0:clamp(g.vp,-3,3)
+  }
+  if(!cancelled&&!String(id).startsWith('mirror')){
     if(stretch>.29)delight=.8;else if(g.age>.21)surprise=.94;
-    squish(true,.33+.38*clamp(g.p)+.27*clamp(stretch))
+    squish(true,.33+.38*clamp(g.p)+.27*clamp(stretch)+.2*clamp(Math.abs(swirl.angle)))
   }
   canvas.style.cursor='default';refresh()
 }
-function endTouches(){hover=null;for(const g of grips)g.down=false;canvas.style.cursor='default';refresh()}
+function endTouches(){
+  hover=null;clearMotion();deform();canvas.style.cursor='default';refresh()
+}
 function force(e){
-  if(e.pointerType==='touch'&&e.width>2)return clamp(.36+Math.sqrt(e.width*e.height)/64,.38,.98);
+  if(legacyMotion&&e.pointerType==='touch'&&e.width>2)return clamp(.36+Math.sqrt(e.width*e.height)/64,.38,.98);
+  if(e.pointerType==='touch'&&e.width>2)return clamp((e.pressure||.5)+.12*clamp((Math.sqrt(e.width*e.height)-10)/24,-1,1),.25,.95);
   return e.pressure||.5
 }
+const toolsPanel=$('#gestures');
+let firstPlay=true;
+const playHints={free:'누르고 끌어서 모양을 바꿔요',pair:'한쪽 볼만 잡고 바깥으로 쭉 당겨요',twist:'볼을 잡고 둥글게 돌렸다 놓아요'};
+function choosePlay(tool){
+  endTouches();clearTimeout(tipTimer);playTool=tool;
+  for(const button of toolsPanel.children)button.setAttribute('aria-pressed',button.dataset.play===tool);
+  $('#tip').textContent=playHints[tool];
+  canvas.setAttribute('aria-label','말랑이. '+playHints[tool]);
+  canvas.focus({preventScroll:true})
+}
+for(const button of toolsPanel.children)button.onclick=()=>choosePlay(button.dataset.play);
+if(legacyMotion)toolsPanel.hidden=true;
 function point(e){return [(e.clientX-CX)/R,(CY-e.clientY)/R]}
 canvas.addEventListener('pointerdown',e=>{
   if(editing){beginMove(e);return}
   if(e.button!==0)return;
-  if(!grab(e.pointerId,...point(e),force(e)))return;
+  const [x,y]=point(e),pressure=force(e);
+  const guided=!inMenu&&playTool==='pair';
+  const first=grips.find(g=>g.down);
+  const tx=guided&&!first&&Math.abs(x)<.14?(x<0?-.14:.14):x;
+  if(!grab(e.pointerId,tx,y,pressure))return;
   const contact=grips.at(-1), mouse=e.pointerType==='mouse';
-  if(mouse&&e.shiftKey&&Math.abs(contact.x)>.1){
+  if(guided&&first?.mirror){
+    // A real second finger takes over from the virtual contact.
+    const id=first.mirror;
+    first.mirror=null;
+    const virtual=grips.find(g=>g.id===id&&g.down);
+    if(virtual){
+      if(contact.i===virtual.i){
+        contact.p=virtual.p;contact.vp=virtual.vp;
+        grips.splice(grips.indexOf(virtual),1);bindPair()
+      }else release(id,true)
+    }
+  }
+  if((guided&&!first||mouse&&e.shiftKey)&&Math.abs(contact.x)>.1){
     const mirror='mirror-'+e.pointerId;
-    if(grab(mirror,-contact.x,contact.y,e.pressure||.5))contact.mirror=mirror
+    if(grab(mirror,-contact.x,contact.y,pressure)){
+      contact.mirror=mirror;contact.offset=tx-x;
+      if(swirl.owner===contact)swirl.owner=null
+    }
   }
   hover=null;clearTimeout(tipTimer);
-  tipTimer=setTimeout(()=>{
+  if(playTool==='free')tipTimer=setTimeout(()=>{
     $('#tip').textContent=mouse?'Shift를 누른 채 양쪽으로 늘려 보세요':'두 손가락으로 잡고 벌려 보세요'
   },450);
   e.preventDefault();canvas.setPointerCapture(e.pointerId);
@@ -1624,10 +2038,11 @@ canvas.addEventListener('pointermove',e=>{
   let g=grips.find(g=>g.down&&g.id===e.pointerId);
   if(g){
     const [x,y]=point(e);
-    moveGrip(g,x,y,force(e));
+    const tx=x+(g.offset||0);
+    moveGrip(g,tx,y,force(e));
     if(g.mirror){
       const other=grips.find(t=>t.id===g.mirror&&t.down);
-      if(other)moveGrip(other,-x,y,e.pressure)
+      if(other)moveGrip(other,-tx,y,force(e))
     }
     refresh()
   }
@@ -1637,10 +2052,12 @@ canvas.addEventListener('pointermove',e=>{
     canvas.style.cursor=hover?(handOn&&!inMenu?'none':'grab'):'default';refresh()
   }
 });
-for(let s of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(s,e=>editing?stopMove(e):release(e.pointerId));
+for(let s of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(s,e=>editing?stopMove(e):release(e.pointerId,e.type!=='pointerup'));
 canvas.addEventListener('pointerleave',()=>{hover=null;refresh()});
 canvas.oncontextmenu=e=>e.preventDefault();
 addEventListener('blur',endTouches);
+addEventListener('pagehide',endTouches);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endTouches()});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#sounds').hidden){showSounds(false);$('#sound').focus();return}
   if(inMenu){
@@ -1664,20 +2081,21 @@ for(let name of ['pick','feel']){
   const buttons=[...document.querySelectorAll('.'+name+' button')];
   buttons.forEach((button,i)=>button.onclick=()=>{
     buttons.forEach(b=>b.setAttribute('aria-pressed',b===button));
-    if(name==='pick')target=i;else feel=i;
+    if(name==='pick'){target=i;notify(button.title)}else feel=i;
     bounce=.6;refresh();squish(false,.65)
   })
 }
 $('#reset').onclick=()=>{
   clearTimeout(tipTimer);$('#tip').textContent=(faceOn&&parts.some(p=>p.type===3)?'볼을 잡고 쭉 당겨 보세요':'꾹 누르고 쭉 늘려 보세요');
-  hover=null;grips=[];delight=0;surprise=0;eyes=[0,0];smile=0;bounce=.6;canvas.style.cursor='default';refresh();squish(true);
+  if(playTool!=='free')$('#tip').textContent=playHints[playTool];
+  hover=null;clearMotion();delight=0;surprise=0;eyes=[0,0];smile=0;bounce=.6;canvas.style.cursor='default';refresh();squish(true);
   $('#reset svg').animate?.([{transform:'rotate(-315deg)'},{transform:'rotate(0)'}],{duration:400,easing:'ease-out'})
 };
 setupSounds();
 $('#face').onclick=()=>{
   faceOn=!faceOn;$('#face').setAttribute('aria-pressed',faceOn);
   $('#face').title=faceOn?'표정 끄기':'표정 켜기';clearTimeout(tipTimer);
-  $('#tip').textContent=faceOn&&parts.some(p=>p.type===3)?'볼을 잡고 쭉 당겨 보세요':'꾹 누르고 쭉 늘려 보세요';
+  $('#tip').textContent=playTool!=='free'?playHints[playTool]:faceOn&&parts.some(p=>p.type===3)?'볼을 잡고 쭉 당겨 보세요':'꾹 누르고 쭉 늘려 보세요';
   if(faceOn)delight=.58;refresh()
 };
 $('#hand').onclick=()=>{
@@ -1728,7 +2146,7 @@ function mascotParts(t){
 }
 function quietScene(){
   clearTimeout(tipTimer);$('#notice').hidden=true;
-  hover=null;grips=[];bounce=0;canvas.style.cursor='default';
+  hover=null;clearMotion();canvas.style.cursor='default';
   for(const h of wrists)h.alpha=0;
   eyes=[0,0];smile=gazeX=gazeY=surprise=delight=0;blinkAt=-1000;
   prevArt='';updateFriction()
@@ -1784,9 +2202,17 @@ function leaveMenu(action){
     $('#face').setAttribute('aria-pressed',true);$('#face').title='표정 끄기';
     if(!editing)delight=.68
   }
+  if(firstPlay&&action!=='resume'){
+    firstPlay=false;
+    if(!editing&&!legacyMotion){
+      target=4;
+      for(const b of document.querySelectorAll('.pick button'))b.setAttribute('aria-pressed',b.id==='peach')
+    }
+  }
+  if(action!=='resume'&&!editing)choosePlay('free');
   pausedGame=null;
   $('#modeText').textContent=editing?'놀이 시작':'얼굴 꾸미기';
-  $('#tip').textContent=faceOn&&parts.some(p=>p.type===3)?'볼을 잡고 쭉 당겨 보세요':'꾹 누르고 쭉 늘려 보세요';
+  $('#tip').textContent=playTool!=='free'?playHints[playTool]:faceOn&&parts.some(p=>p.type===3)?'볼을 잡고 쭉 당겨 보세요':'꾹 누르고 쭉 늘려 보세요';
   canvas.setAttribute('aria-label',editing?'말랑이 얼굴. 스티커를 고르고 끌어서 옮겨 보세요.':'말랑이. 누르거나 잡아당겨 보세요.');
   deform();updateArt();size();squish(true,.56);
   if(document.activeElement?.closest?.('#menu'))canvas.focus?.({preventScroll:true})
